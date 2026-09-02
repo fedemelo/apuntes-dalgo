@@ -1,0 +1,93 @@
+
+
+\subsection{DFS}
+\label{sec:dfs}
+
+\emph{Depth First Search}: Recorrido por profundidad.
+
+Idea general: a partir de un vértice arbitrario, elijo uno de sus vecinos. Luego, a partir de ese vecino, se elige un vecino de él y así hasta que no hayan más. Luego, se pasa al siguiente vecino del vértice de inicio y se repite lo mismo, yendo a profundidad de nuevo.
+
+\subsubsection{Algoritmo DFS}
+\label{sec:algoritmo_dfs}
+
+Hay dos formas clásicas de implementar DFS:
+
+Una es idéntica a la \hyperref[sec:algoritmo_bfs]{implementación de BFS}, pero se usa una \textbf{pila} (LIFO) en lugar de una cola.
+
+Otra es una implementación recursiva.
+
+\subsubsection{Entradas}
+\label{sec:entradas}
+
+El grafo.
+
+(Opcional) Un \textbf{vértice inicial} del grafo. Si no es dado, se elige arbitrariamente.
+
+\subsubsection{Algoritmo DFS iterativo}
+\label{sec:algoritmo_dfs_iterativo}
+
+\subsubsection{Estructuras de datos óptimas}
+\label{sec:estructuras_de_datos_optimas}
+
+Una \textbf{pila} (convencional, LIFO) para la implementación iterativa.
+
+Un \textbf{arreglo}, , de longitud \(n\), que indica para cada vértice si ya se visitó o no.
+
+\subsubsection{Algoritmo}
+\label{sec:algoritmo_dfs_iterativo_detalle}
+
+\textbf{DFS para un grafo conexo}: Para cada vértice en la pila:
+
+Se toma un nodo adyacente a él (al que le llega una arista de él):
+
+Si no está descubierto, lo marco como descubierto. Lo meto a la pila.
+
+Si sí, tomo otro.
+
+Si tengo más que explorar desde ese nodo, voy a ese nodo (al que me queda por explorar, no descubierto) y repito desde 1.
+
+Si no tengo nada más que explorar lo mato de la pila.
+
+\subsubsection{Algoritmo DFS recursivo}
+\label{sec:algoritmo_dfs_recursivo}
+
+%TODO
+
+\subsection{Orden topológico}
+\label{sec:orden_topologico}
+
+Para DAC
+
+\textbf{Orden topológico:} Todas las aristas van en una misma dirección.
+
+Todo DAC tiene al menot un orden topológico.
+
+Ejemplo de DAC: El pénsum! Como uno se viste.
+
+La selección del nodo importa. Tiene que ser uno al que no le llegue ninguna flecha. (Itere hasta que llegue a uno que no tiene ninguna flecha)
+
+Nótese que es más costoso verificar que sí es un DAG. Preferible mandar el orden topológico de una vez.
+
+\subsection{Encontrar vértices de articulación}
+\label{sec:encontrar_vertices_de_articulacion}
+
+Idea general: El grafo (conectado) tiene un cantidad \(n\) de vértices. Si remuevo un vértice que \emph{no} es un vértice de articulación y corro BFS o DFS, la longitud tendrá que darme \(n-1\).
+
+Si remuevo un vértice, corro BFS/DFS y me da menos de \(n-1\), entonces ese era un vértice de articulación.
+
+\subsubsection{Algoritmo}
+\label{sec:algoritmo_vertices_de_articulacion}
+
+Saco la longitud del grafo \(n\).
+
+Tengo una estructura donde voy a almacenar los vértices de articulación
+
+Para cada vértice:
+
+Creo una copia del grafo.
+
+Quito el vértice de la copia.
+
+Saco longitud de la copia. Si es menos de \(n-1\), meto el vértice a mi estructura.
+
+Implementación en GCL:
