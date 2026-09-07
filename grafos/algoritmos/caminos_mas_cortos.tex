@@ -4,15 +4,16 @@
 
 El problema de los \concept{caminos más cortos} (\texit{shortest paths}) en un grafo puede hacer referencia a:
 \begin{enumerate}
-	\item Dado un par de vértices, hallar un camino% CTODO: hyperref a seccion de caminos y quitar este comentario y salto de linea en el codigo 
+	\item \concept{Camino más corto para un par de vértices}: Dado un par de vértices, hallar un camino% CTODO: hyperref a seccion de caminos y quitar este comentario y salto de linea en el codigo 
 	de longitud mínima entre ambos,
-	\item Dado un vértice \emph{fuente}, hallar un camino hasta cada uno de los demás vértices tal que la longitud de cada camino sea mínima.
-	\item Dado un vértice \emph{destino}, hallar un camino desde cada uno de los demás vértices tal que la longitud de cada camino sea mínima.
-	\item Hallar un camino de longitud mínima para cada par de vértices en el grafo.
+	\item \concept{Caminos más cortos con fuente única}: Dado un vértice \emph{fuente}, hallar un camino hasta cada uno de los demás vértices tal que la longitud de cada camino sea mínima.
+	\item \concept{Caminos más cortos con destino único}: Dado un vértice \emph{destino}, hallar un camino desde cada uno de los demás vértices tal que la longitud de cada camino sea mínima.
+	\item \concept{Caminos más cortos para todos los pares de vértices}: Hallar un camino de longitud mínima para cada par de vértices en el grafo.
 \end{enumerate}
-Recuérdese que la longitud de un camino es la cantidad de arcos en un grafo no ponderado y la suma de sus pesos en un grafo ponderado. Naturalmente, pueden haber múltiples caminos con igual longitud y por ende varios caminos más cortos entre un par de vértices.
+Recuérdese que la longitud de un camino es la cantidad de arcos en un grafo no ponderado y la suma de sus pesos en un grafo ponderado. Bajo esa definición, BFS %CTODO: hyperref a seccion de BFS
+resuelve el problema de caminos más cortos con fuente única en grafos no ponderados.
 
-Usualmente los cuatro problemas se resuelven utilizando algoritmos destinados para el segundo problema, el problema de \concept{caminos más cortos con fuente única}. Es claro que el resto de problemas pueden modificarse para que se puedan resolver usando un algoritmo de caminos más cortos con fuente única:
+Nótese que se puede usar un algoritmo que resuelva el problema de caminos más cortos con fuente única para resolver los otros tres problemas. Cada uno se modifica así:
 \begin{enumerate}
 	\item Se toma cualquiera de los vértices como la fuente.
 	% CTODO: should jump from number 1 to 3, omiting 2
@@ -23,11 +24,16 @@ Usualmente los cuatro problemas se resuelven utilizando algoritmos destinados pa
 Para todos estos problemas, se debe tener cuidado con los ciclos:
 \begin{itemize}
 	\item Ciclos no negativos: No pasa nada con que el grafo tenga ciclos de longitud positiva o cero. Simplemente, dicho ciclo nunca forma parte de ningún camino más corto (pues recorrer el ciclo es dar una vuelta innecesaria que aumenta la longitud del camino).
+	\begin{itemize}
+		\item Un camino más corto nunca repite vértices: como siempre es posible eliminar cualquier ciclo, si el camino tiene \(k\) vértices, todos son distintos y tiene a lo sumo \(k-1\) arcos.
+	\end{itemize}
 	\item Ciclos negativos: Si \(u\) está conectado a un ciclo de longitud negativa y ese ciclo está conectado a \(v\), entonces no existe un camino más corto entre \(u\) y \(v\).
 	\begin{itemize}
 		\item Cada vuelta al ciclo reduce la longitud de cualquier camino que pase por él, por lo cual se puede recorrer el ciclo una infinidad de veces y la longitud tiende a \(-\infty\).
 	\end{itemize}
 \end{itemize}
+
+Por ende, BFS resuelve los cuatro problemas para grafos no ponderados. Esta sección expone algoritmos para grafos ponderados.
 
 \subsection{Subestructura óptima}
 
@@ -41,6 +47,27 @@ El camino debe contener al menos los vértices \(v_i\) y \(v_j\) tal que \(0\leq
 Dicho de otra forma, el camino más corto entre \(v_0\) y \(v_\ell\) consiste en el camino más corto entre \(v_0\) y \(v_i\), seguido del camino más corto entre \(v_i\) y \(v_j\), seguido del camino más corto entre \(v_j\) y \(v_\ell\).
 
 Cada uno de esos tres subcaminos tiene que ser el más corto entre sus extremos, de lo contrario se podría reemplazar por un camino aún más corto y eso contradiría el supuesto de que \(p_{0\ell}\) es el camino más corto.
+
+\subsection{Relajación}
+\label{sec:relajacion}
+
+Los algoritmos de caminos más cortos se basan en el concepto de \concept{relajación} (\textit{relaxation}). En esencia, se usa una cota superior de la longitud del camino más corto entre la fuente y cada vértice. Dicha cota inicia en \(infty\) para cada vértice. En cada paso, se contempla si el siguiente vértice disminuye la cota; si sí, se incluye en el camino.
+
+Concretamente, se mantiene un arreglo \inline{d} (distancia) donde \(d[v]\) es la cota superior del camino más corto desde la fuente hasta \(v\) y un arreglo \(\inline{parent}\) donde \(\inline{parent}[v]\) es el predecesor de \(v\):
+\begin{codeblock}[Relajación de un arco.][impl:relax]
+\begin{pseudocode}
+def relax(u: int, v: int, d: arreglo de real, parent: arreglo de int, w: arco -> real):
+    new_distance = d[u] + w(u, v)
+    if new_distance < d[v]:
+        d[v] = new_distance
+        parent[v] = u
+\end{pseudocode}
+\end{codeblock}
+% CTODO: en new_distance, anotacion de una linea que dice: la nueva distancia es añadir un arco intermedio, u, al camino hasta de s hasta v.
+% CTODO: anotacion de varias lineas en el if y las dos abajo. Si añadir el arco intermedio reduce la longitud, se añade
+
+% CTODO: Seguro? TOdos? O solo BF y dijkstra?
+Los algoritmos de este capítulo difieren únicamente en el orden y la cantidad de veces en que relajan los arcos del grafo.
 
 \setinputbase{algoritmos}
 \inputlist{
