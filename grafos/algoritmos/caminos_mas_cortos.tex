@@ -1,0 +1,50 @@
+
+\section{Caminos más cortos}
+\label{sec:recorridos}
+
+El problema de los \concept{caminos más cortos} (\texit{shortest paths}) en un grafo puede hacer referencia a:
+\begin{enumerate}
+	\item Dado un par de vértices, hallar un camino% CTODO: hyperref a seccion de caminos y quitar este comentario y salto de linea en el codigo 
+	de longitud mínima entre ambos,
+	\item Dado un vértice \emph{fuente}, hallar un camino hasta cada uno de los demás vértices tal que la longitud de cada camino sea mínima.
+	\item Dado un vértice \emph{destino}, hallar un camino desde cada uno de los demás vértices tal que la longitud de cada camino sea mínima.
+	\item Hallar un camino de longitud mínima para cada par de vértices en el grafo.
+\end{enumerate}
+Recuérdese que la longitud de un camino es la cantidad de arcos en un grafo no ponderado y la suma de sus pesos en un grafo ponderado. Naturalmente, pueden haber múltiples caminos con igual longitud y por ende varios caminos más cortos entre un par de vértices.
+
+Usualmente los cuatro problemas se resuelven utilizando algoritmos destinados para el segundo problema, el problema de \concept{caminos más cortos con fuente única}. Es claro que el resto de problemas pueden modificarse para que se puedan resolver usando un algoritmo de caminos más cortos con fuente única:
+\begin{enumerate}
+	\item Se toma cualquiera de los vértices como la fuente.
+	% CTODO: should jump from number 1 to 3, omiting 2
+	\item Se invierte la dirección de todos los arcos.
+	\item Se ejecuta el algoritmo para todos los vértices.
+\end{enumerate}
+ 
+Para todos estos problemas, se debe tener cuidado con los ciclos:
+\begin{itemize}
+	\item Ciclos no negativos: No pasa nada con que el grafo tenga ciclos de longitud positiva o cero. Simplemente, dicho ciclo nunca forma parte de ningún camino más corto (pues recorrer el ciclo es dar una vuelta innecesaria que aumenta la longitud del camino).
+	\item Ciclos negativos: Si \(u\) está conectado a un ciclo de longitud negativa y ese ciclo está conectado a \(v\), entonces no existe un camino más corto entre \(u\) y \(v\).
+	\begin{itemize}
+		\item Cada vuelta al ciclo reduce la longitud de cualquier camino que pase por él, por lo cual se puede recorrer el ciclo una infinidad de veces y la longitud tiende a \(-\infty\).
+	\end{itemize}
+\end{itemize}
+
+\subsection{Subestructura óptima}
+
+No es difícil ver que el problema de hallar un camino más corto entre un par de vértices tiene subestructura óptima %CTODO: hyperref a donde se explica esto en DP
+.
+
+Si \(v_0\) y \(v_\ell\) están conectados, tiene que existir al menos un camino entre ellos y alguno será el más corto. Supóngase que el más corto es \(p_{0\ell} = (v_0, \ldots, v_\ell)\). 
+
+El camino debe contener al menos los vértices \(v_i\) y \(v_j\) tal que \(0\leq i\leq j\leq \ell\). O sea que sucede que \(v_0 \longrightarrow^* v_i \longrightarrow^* v_j \longrightarrow^* v_\ell\).
+
+Dicho de otra forma, el camino más corto entre \(v_0\) y \(v_\ell\) consiste en el camino más corto entre \(v_0\) y \(v_i\), seguido del camino más corto entre \(v_i\) y \(v_j\), seguido del camino más corto entre \(v_j\) y \(v_\ell\).
+
+Cada uno de esos tres subcaminos tiene que ser el más corto entre sus extremos, de lo contrario se podría reemplazar por un camino aún más corto y eso contradiría el supuesto de que \(p_{0\ell}\) es el camino más corto.
+
+\setinputbase{algoritmos}
+\inputlist{
+  bellman_ford,
+  dijkstra,
+  floyd_warshal
+}
