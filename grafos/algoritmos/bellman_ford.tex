@@ -1,0 +1,40 @@
+\subsection{Bellman-Ford}
+\label{sec:bellman_ford}
+
+\begin{codeblock}
+\begin{pseudotext}
+Inicializar los arreglos de distancias y de padres.
+
+Repetir |\(n-1\)| veces:
+    Relajar todos los arcos del grafo, en cualquier orden.
+
+Intentar relajar cada arco otra vez:
+    Si algún arco aún se puede relajar, había un ciclo negativo y no hay solución.
+    Si ningún arco se puede relajar, los arreglos de distancias y padres son correctos.
+\end{pseudotext}
+\end{codeblock}
+
+El primer ciclo es la parte contraintuitiva del algoritmo. Funciona porque un camino más corto nunca repite vértices, así que cada uno tiene a lo sumo \(n-1\) arcos. 
+
+Como cada iteración relaja todos los arcos del grafo, tras \(n-1\) iteraciones ya se relajó cada arco de cualquier camino más corto, independientemente del orden en el que se haya hecho.
+
+Luego, el segundo ciclo solo pretende detectar ciclos negativos, que anulan la solución: si tras el primer ciclo aún es posible relajar algún arco, entonces algún camino puede seguir acortándose más de \(n-1\) arcos, lo cual no tiene sentido e indica que hay un ciclo negativo alcanzable desde la fuente reduciendo la longitud.
+
+\subsubsection{Implementación}
+
+\begin{codeblock}[Bellman-Ford.][impl:bellman_ford]
+\begin{pseudocode}
+def bellman_ford(G, s: int, w: arco -> real) -> (arreglo de real, arreglo de int):
+    d, parent = inicializar(G, s)
+
+    for i=1 to |$\abs{G(V)}$|-1:
+        for (u, v) in G.E:
+            relax(u, v, w)
+
+    for (u, v) in G.E:
+        if d[v] > d[u] + w(u, v):
+            return None
+
+    return d, parent
+\end{pseudocode}
+\end{codeblock}
