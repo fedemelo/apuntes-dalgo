@@ -26,9 +26,9 @@ Mientras la cola de prioridad no esté vacía:
 \end{pseudotext}
 \end{codeblock}
 
-Otra forma de pensar Dijkstra es como un análogo al \hyperref[sec:prim]{algoritmo de Prim}. Ambos van armando un árbol desde la fuente de forma avara, usando una cola de prioridad para elegir cada vez el vértice prioritario adyacente al árbol; la diferencia está en qué priorizan: Prim prioriza el vértice con el arco de menor peso entre los que se pueden conectar al árbol, mientras que Dijkstra elige el vértice con menor distancia acumulada desde la fuente.
+Otra forma de pensar Dijkstra es como un análogo al \hyperref[sec:prim]{algoritmo de Prim}. Ambos van armando un árbol desde la fuente de forma avara, usando una cola de prioridad para elegir cada vez el vértice prioritario adyacente al árbol que no forme un ciclo. La diferencia está en qué priorizan: Prim prioriza el vértice con el arco de menor peso, mientras que Dijkstra elige el vértice con menor distancia acumulada desde la fuente.
 
-\subsubsection{Implementación}
+Dijkstra no funciona para arcos negativos precisamente por ser avaro: apenas se toma un vértice de la cola, se da por sentada su distancia desde el origen como la más corta. Eso funciona porque si todos los pesos son no negativos, ningún vértice que quede en la cola de prioridad (todos tienen mayor distancia, si hubiera alguno con menor, se hubiera tomado ese de la cola) puede ofrecer un camino más corto. Dejaría de funcionar si hay algún arco negativo que pueda reducir la distancia.
 
 Pasando el texto anterior a pseudocódigo:
 \begin{codeblock}[Dijkstra.][impl:dijkstra]
