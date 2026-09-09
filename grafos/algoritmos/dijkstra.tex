@@ -3,6 +3,8 @@
 
 El algoritmo de Dijkstra es quizás el algoritmo computacional más famoso. Resuelve el problema de caminos más cortos desde un vértice fuente más eficientemente que \hyperref[sec:bellman-ford]{Bellman-Ford}, aunque requiere que el grafo no tenga arcos negativos.
 
+La intuición del algoritmo es que va formando un árbol: en cada paso, agrega al árbol el vértice que tenga menor distancia (costo) desde la fuente. La distancia contempla todas las aristas desde el vértice fuente hasta el vértice en cuestión (que como el árbol va creciendo, todas las aristas del camino salvo la última deben estar ya en el árbol).
+
 El algoritmo tiene una estructura similar a \hyperref[sec:bfs]{BFS} y comparte ideas con Bellman-Ford:
 \begin{itemize}
     \item Usa el mismo arreglo de distancias que Bellman-Ford: mantiene una cota superior de la distancia desde la fuente que se va relajando para cada vértice.
