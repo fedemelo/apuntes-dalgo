@@ -1,0 +1,138 @@
+\subsection{BFS}
+\label{sec:bfs}
+
+El \concept{recorrido por anchura} (en inglés \textit{breadth-first search}, \concept{BFS}) inicia por un vértice arbitrario y visita todos sus vecinos; luego, para cada vecino, visita todos sus vecinos; y así hasta que completa todos los vértices que eran alcanzables desde el inicial, es decir, todo el componente conexo. 
+
+Si el grafo es disconexo, se repite el algoritmo para cada componente conexo faltante.
+
+Para almacenar el estado del recorrido se usan dos estructuras: una cola y un arreglo de longitud \(n = |V|\), que indica para cada vértice si ya se visitó o no. Frecuentemente se utiliza un arreglo adicional que para cada vértice almacena a partir de cuál vértice se visitó.
+
+El algoritmo para un grafo simple y conexo es el siguiente:
+\begin{codeblock}
+\begin{pseudotext}
+Elegir un vértice inicial (o bien dado o seleccionado arbitrariamente)
+
+Inicializar la cola con únicamente ese vértice.
+Marcar ese vértice como visitado en el arreglo.
+
+Mientras la cola no sea vacía:
+    Tomar y eliminar de la cola el vértice de encima (|\inline{dequeue}| o |\inline{pop}|).
+    Para cada vecino:
+        Si el vecino no se ha marcado como visitado:
+            Añadir el vecino al fondo de la cola (|\inline{push}|).
+            Marcar el vecino como visitado.
+            Guardar el predecesor del vecino en el arreglo de predecesores.
+\end{pseudotext}
+\end{codeblock}
+
+\subsubsection{Implementación}
+
+El único paso del algoritmo que depende de si el grafo se representa como matriz de adyacencia o listas de adyacencia es al obtener los vértices adyacentes. En una matriz de adyacencia:
+\begin{codeblock}[Listar el vecindario de un vértice sobre matriz de adyacencia.][impl:vecindario_matriz]
+\begin{pseudocode}
+def vecindario(A: matriz de int, v: int) -> lista de int:
+    n = len(A)
+    vecinos = |\textrm{lista simplemente encadenada vacía}|
+
+    for i=0 to n-1:
+        if A[v][i] > 0:
+            vecinos.add(i)
+
+    return vecinos
+\end{pseudocode}
+\end{codeblock}
+Mientras que, usando listas de adyacencia:
+\begin{codeblock}[Listar el vecindario de un vértice sobre listas de adyacencia.][impl:vecindario_listas]
+\begin{pseudocode}
+def vecindario(L: arreglo de apuntadores, v: int) -> lista de int:
+    vecinos = |\textrm{lista simplemente encadenada vacía}|
+
+    nodo = L[v]
+    while nodo != None:
+        vecinos.add(nodo.vertice)
+        nodo = nodo.siguiente
+
+    return vecinos
+\end{pseudocode}
+\end{codeblock}
+
+Disponiendo de esas utilidades, se puede implementar BFS para cualquier grafo simple y conexo:
+\begin{codeblock}[BFS.][impl:bfs]
+\begin{pseudocode}
+def bfs(G, s: int) -> arreglo de int:
+    n = |$\abs{G(V)}$|
+    visited = |\textrm{arreglo de }|bool|\textrm{ de tamaño \(n\), todo en \texttt{False}}|
+    parents = |\textrm{arreglo de }|int|\textrm{ de tamaño \(n\), todo en \(-1\)}|
+
+    queue = |\textrm{cola}|
+    visited[s] = True
+    queue.put(s)
+
+    while not queue.is_empty():
+        u = queue.get()
+        for v in vecindario(G, u):
+            if not visited[v]:
+                visited[v] = True
+                parents[v] = u
+                queue.put(v)
+
+    return parents
+\end{pseudocode}
+\end{codeblock}
+En esa implementación se retorna el arreglo que indica, para cada vértice, desde cuál fue descubierto (salvo el vértice inicial, que se marca con \(-1\)).
+
+En caso de que el grafo no sea conexo, se puede completar el recorrido ejecutando \inline{bfs} desde cada vértice que no se ha visitado en ninguna ejecución anterior: una ejecución por cada componente conectado del grafo.
+\begin{codeblock}[BFS sobre un grafo posiblemente disconexo.][impl:bfs_disconexo]
+\begin{pseudocode}
+def bfs_disconexo(G) -> arreglo de int:
+    n = |$\abs{G(V)}$|
+    parents = |\textrm{arreglo de }|int|\textrm{ de tamaño \(n\), todo en \(-1\)}|
+    visited = |\textrm{arreglo de }|bool|\textrm{ de tamaño \(n\), todo en \texttt{False}}|
+
+    for s=0 to n-1:
+        if not visited[s]:
+            component_parent = bfs(G, s)
+            for v=0 to n-1:
+                if v == s or component_parent[v] != -1:
+                    visited[v] = True
+                    parents[v] = component_parent[v]
+
+    return parents
+\end{pseudocode}
+\end{codeblock}
+
+Nótese que el algoritmo funciona tanto para grafos no dirigidos como para grafos dirigidos; la única salvedad es que para grafos dirigidos el ciclo interno solo contempla los sucesores de cada vértice, lo que hace que si un vértice no es alcanzable desde el vértice inicial, entonces \emph{no se recorre}, a pesar de que el grafo esté débilmente conectado (o incluso fuertemente conectado desde algún vértice distinto al inicial).
+
+\subsubsection{Complejidad}
+\label{sec:complejidad}
+
+Las instrucciones del ciclo externo, que ejecuta mientras la cola no es vacía, sin contar el ciclo anidado, ejecutan \(n\) veces: una por vértice.
+
+% TODO! Hyperlink al teorema del apretón de manos!
+Las instrucciones del ciclo interno ejecutan para el grado de cada nodo, \(d(v)\). En total, las instrucciones del ciclo interno ejecutan tantas veces como la suma de los grados en el grafo, que, por el Teorema del apretón de manos, son \[
+\sum_{v \in V} d(v) = 2\varepsilon.
+\] Esto ya contempla que el ciclo interno está dentro del ciclo externo. 
+
+Con eso, la complejidad temporal de BFS está dada por \(\Theta(n)\) operaciones del ciclo externo no en el interno, más las operaciones dentro del ciclo anidado que ejecutan en total \(2\varepsilon = \Theta(\varepsilon)\) veces. Se obtiene una complejidad de \[
+\theta(n+\varepsilon).
+\]
+
+\subsubsection{Casos de uso}
+\label{sec:casos_de_uso}
+
+A partir del recorrido BFS se pueden obtener cuatro piezas notables de información:
+\begin{itemize}
+  \item La cantidad de ciclos en el grafo, o determinar que el grafo es acíclico.
+  \item La cantidad de componentes conectados en el grafo.
+  \item La distancia del vértice inicial a cada uno de los demás vértices.
+  \item El camino más corto desde el vértice inicial hasta cada uno de los demás vértices.
+\end{itemize}
+
+Esta información se obtiene principalmente a partir del retorno. El arreglo que indica, para cada vértice, desde cuál fue descubierto permite construir un \concept{árbol de navegación} (también llamado \emph{(sub)grafo de predecesores}), donde cada arco representa que el hijo fue visitado en el algoritmo como vecino de su padre.
+\begin{itemize}
+  \item Si el grafo original no era un árbol, al dibujar el árbol de navegación, harán falta arcos. Cualquier arco del grafo que no esté en el árbol de navegación \emph{indica la existencia de un ciclo}.
+  \item El árbol provee el \emph{camino más corto} desde el nodo de inicio (del BFS) hasta cualquier otro nodo. La cantidad de arcos en ese camino es la distancia entre el vértice inicial y el vértice en cuestión.
+\end{itemize}
+Por último, la cantidad de ejecuciones del algoritmo que se necesitan para recorrer el grafo es igual a la cantidad de componentes conectados: si basta con una, el grafo es conexo; de lo contrario, es disconexo.
+
+Para clasificar los vértices en componentes, se modifica el arreglo de vértices visitados: en lugar de un booleano, se almacena el número de componente al que pertenece cada vértice, o si no ha sido visitado \(-1\).
