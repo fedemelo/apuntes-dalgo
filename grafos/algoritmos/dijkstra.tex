@@ -51,3 +51,23 @@ def dijkstra(G, s: int, w: arco -> real) -> (arreglo de real, arreglo de int):
 \subsubsection{Complejidad}
 \label{sec:complejidad_dijkstra}
 
+La primera parte de la complejidad de Dijkstra es idéntica a la de \hyperref[sec:complejidad]{BFS} y en \hyperref[sec:complejidad_dfs]{DFS}:
+\begin{itemize}
+    \item El ciclo externo se ejecuta \(n\) veces, cada vértice se extrae de la cola exactamente una vez.
+    \item El ciclo interno ejecuta una vez por nodo y sus instrucciones se ejecutan para el grado de cada nodo \(d(v)\); en total, las instrucciones del ciclo interno ejecutan \(2\varepsilon\) veces por el Teorema del apretón de manos.
+\end{itemize}
+
+La diferencia con BFS y DFS es que las instrucciones dentro de los ciclos no son constantes. El costo de \inline{extract_min}, que ejecuta \(n\) veces, y el de \inline{decrease_key}, que ejecuta a lo sumo \(2\varepsilon\) veces, depende de cómo esté implementada la cola de prioridad:
+\begin{itemize}
+    \item \concept{Arreglo}: si en lugar de una cola de prioridad se utiliza simplemente un arreglo indexado por vértice, \inline{decrease_key} cuesta \(\Theta(1)\) (basta con actualizar la entrada), pero \inline{extract_min} cuesta \(\Theta(n)\), pues hay que recorrer el arreglo para hallar el mínimo. La complejidad es entonces de \[
+    \Theta(n^2 + \varepsilon) = \Theta(n^2).
+    \]
+    \item \concept{Cola de prioridad binaria}: tanto \inline{extract_min} como \inline{decrease_key} cuestan \(O(\lg n)\) (más el \(O(n)\) que toma construir la cola de prioridad al inicio, que es despreciable). Esto da una complejidad de \[
+    O((n+\varepsilon)\lg n).
+    \]
+    \item \concept{Cola de prioridad de Fibonacci}: \inline{extract_min} cuesta \(O(\lg n)\) amortizado, mientras que \inline{decrease_key} cuesta \(O(1)\) amortizado. Esto da una complejidad de \[
+    O(n\lg n + \varepsilon).
+    \]
+\end{itemize}
+
+En grafos suficientemente densos, en los que \(\varepsilon = \Omega(n^2/\lg n)\), la implementación con arreglo es tan buena como cualquier otra; en grafos dispersos, la cola de prioridad binaria es mejor y la cola de prioridad de Fibonacci aún mejor.
