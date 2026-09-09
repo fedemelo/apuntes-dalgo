@@ -1,0 +1,65 @@
+\subsection{Floyd-Warshall}
+\label{sec:floyd_warshall}
+
+El algoritmo de \concept{Floyd-Warshall} resuelve el problema de caminos más cortos para todos los pares de vértices en un grafo ponderado, como una alternativa más eficiente que ejecutar \hyperref[sec:bellman_ford]{Bellman-Ford} o \hyperref[sec:dijkstra]{Dijkstra} una vez por cada vértice. Es un algoritmo de programación dinámica, lo cual es posible aprovechando la \hyperref[sec:subestructura_optima]{subestructura óptima} de los problemas de caminos más cortos y representando el grafo como \hyperref[sec:matriz_de_adyacencia]{matriz de adyacencia}.
+
+Idea general: Los vértices se numeran desde \(1\) hasta \(n\). El algoritmo va tener un ciclo con dos ciclos anidados:
+
+El ciclo externo recorre un número \(k\) desde \(1\) hasta \(n\). El ciclo especifica que, en una iteración específica, solo se puede usar como vértice intermedio de un camino el vértice \(k\). Por ende, en la \(k\)-ésima iteración, solo contempla caminos que usan como vértices intermedios los vértices \(\{1, 2, \ldots, k\} \subseteq V\).
+
+El ciclo intermedio recorre los vértices con un \(u\) desde \(1\) hasta \(n-1\). Para cada vértice \(u\), dentro del ciclo se halla el camino más corto de \(u\) a todos los demás (de eso se ocupa el ciclo más interno, de recorrer los demás vértices y asignar el mínimo camino de \(u\) a ellos). Nótese que el ciclo intermedio va de \(1\) hasta \(n-1\), pues no hace falta llegar al vértice \(n\) porque al finalizar la iteración \(n-1\), ya se determinó el mínimo camino desde todos los vértices anteriores hasta \(n\).
+
+El ciclo más interno asigna el camino más corto desde \(u\) hasta todos los vértices que van "después" de \(u\) (que tienen asignado un número más grande). Por ende, recorre todos los vértices después de \(u\) con un \(v\) de \(u+1\) hasta \(n\). Para cada vértice \(u\), asigna el mínimo camino desde \(v\), eligiendo el mínimo entre dos opciones:
+
+El camino de \(u\) a \(v\) que ya se tenía en iteraciones anteriores (es decir, el que usaba como vértices intermedios únicamente a vértices en el conjunto \(\{1, 2, \ldots k-1\}\))
+
+El camino de \(u\) a \(v\) que usa como vértice intermedio, además de los del conjunto \(\{1, 2, \ldots, k-1\}\), el vértice \(k\). Ese camino tiene que ser \(u \longrightarrow^* w \longrightarrow^* v\).
+
+Con eso en mente, se tiene la implementación en pesudocódigo:
+
+\begin{pseudocode}
+function FloydWarshall(W: int[][]):
+	dist = W.copy()
+
+	for v to |G|:
+		dist[v][v] = 0
+
+	for k to |G|:
+		for u to |G|-1:
+			for v = u+1 to |G|:
+				dist[u][v] = min(dist[u, v], dist[u, k] + dist[k, v])
+				dist[v][u] = dist[u][v]
+	
+\end{pseudocode}
+
+\#TODO: Lo que sigue, reciclar o botar El algoritmo se entiende evaluando dos casos:
+
+El primer caso, que es trivial, es encontrar el camino más corto entre dos vértices adyacentes, o sea caminos de máximo una arista. Para eso, se puede plantear la siguiente ecuación: \[
+
+\begin{cases}
+D[i, j] = \infty\quad\text{  si no hay arco entre }v_i\text{ y }v_j \\ 
+D[i, j] = w(i,j) \quad\text{  si sí hay arco} \\ 
+D[i, j] = 0 \quad\text{  si } v_i = v_j
+\end{cases}
+
+\]
+
+Ahora, para el algoritmo, se presume que los vértices son números  \(v \in \mathbb{N}\setminus\{0\}\) (si no lo son, se numeran los vértices desde \(1\)). Con eso, el segundo caso es calcular el camino más corto entre dos vértices, \(u\) y \(v\), pero únicamente se pueden puedo usar como vértices intermedios aquellos con número menor o igual a un \(k\) dado. \(m(u, v, k) = \)
+
+Con distintos valores de \(k\) se arma una matriz:
+
+Caso base: \(k= 0\), que es el path directo, no puedo usar ningún nodo intermedio! O sea el primer problema del que se hablaba antes.
+
+Para cada valor de \(i\), \(j\), hago una matriz.
+
+Con eso la ecuación recursiva es la siguiente:
+
+\[
+m(i, j, k ) = \begin{cases}c(i,j) \quad \text{si} \quad k= 0 \\ \min(m(i,j,k-1), m(i,k,k-1)+m(k,j,k-1))\quad \text{si} \quad k>0\end{cases}
+\]
+
+(Esto tiene lo mínimo que debe tener una función recursiva: un caso base y un caso recursivo)
+
+La complejidad con lista de adyacencias es \(O(n^2 + \varepsilon)\). Con matriz de pesos es \(O(n^3)\)… cuál es la ventaja sobre \(n\) veces Dijkstra? Que la implementación es súper sencilla.
+
+En espacio es \(O(2n^2)= O(n^2)\).
