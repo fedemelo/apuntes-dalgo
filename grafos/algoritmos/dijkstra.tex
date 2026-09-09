@@ -1,0 +1,53 @@
+\subsection{Dijkstra}
+\label{sec:dijkstra}
+
+El algoritmo de Dijkstra es quizás el algoritmo computacional más famoso. Resuelve el problema de caminos más cortos desde un vértice fuente más eficientemente que \hyperref[sec:bellman-ford]{Bellman-Ford}, aunque requiere que el grafo no tenga arcos negativos.
+
+El algoritmo tiene una estructura similar a \hyperref[sec:bfs]{BFS} y comparte ideas con Bellman-Ford:
+\begin{itemize}
+    \item Usa el mismo arreglo de distancias que Bellman-Ford: mantiene una cota superior de la distancia desde la fuente que se va relajando para cada vértice.
+    \item BFS elige el siguiente vértice a procesar de una cola con vecinos, mientras que Dijkstra usa una cola de prioridad que prioriza el vértice con menor cota superior de la distancia desde la fuente.
+\end{itemize}
+
+En texto plano:
+\begin{codeblock}
+\begin{pseudotext}
+Inicializar:
+ \textbullet Los arreglos de distancias y de padres.
+ \textbullet Una cola de prioridad de mínimo con todos los vértices del grafo.
+
+Mientras la cola de prioridad no esté vacía:
+    Tomar y eliminar de la cola el vértice con menor cota superior para la distancia (|\inline{extract_min}|).
+    Para cada vecino:
+        Relajar el arco al vecino
+        Si mejora la distancia:
+            Actualizar en el arreglo.
+            Actualizar la prioridad del vecino en la cola (|\inline{decrease_key}|).
+\end{pseudotext}
+\end{codeblock}
+
+Otra forma de pensar Dijkstra es como un análogo al \hyperref[sec:prim]{algoritmo de Prim}. Ambos van armando un árbol desde la fuente de forma avara, usando una cola de prioridad para elegir cada vez el vértice prioritario adyacente al árbol; la diferencia está en qué priorizan: Prim prioriza el vértice con el arco de menor peso entre los que se pueden conectar al árbol, mientras que Dijkstra elige el vértice con menor distancia acumulada desde la fuente.
+
+\subsubsection{Implementación}
+
+Pasando el texto anterior a pseudocódigo:
+\begin{codeblock}[Dijkstra.][impl:dijkstra]
+\begin{pseudocode}
+def dijkstra(G, s: int, w: arco -> real) -> (arreglo de real, arreglo de int):
+    d, parent = inicializar(G, s)
+
+    Q = |\textrm{cola de prioridad de mínimo según }|d|\textrm{ con todos los vértices}|
+
+    while not Q.is_empty():
+        u = Q.extract_min()
+        for v in vecindario(G, u):
+            if relax(u, v, w):
+                Q.decrease_key(v, d[v])
+
+    return d, parent
+\end{pseudocode}
+\end{codeblock}
+
+\subsubsection{Complejidad}
+\label{sec:complejidad_dijkstra}
+
