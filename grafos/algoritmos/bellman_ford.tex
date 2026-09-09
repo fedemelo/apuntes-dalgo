@@ -1,6 +1,8 @@
 \subsection{Bellman-Ford}
 \label{sec:bellman_ford}
 
+El algoritmo de \concept{Bellman-Ford} resuelve el problema de caminos más cortos con fuente única en grafos ponderados. A pesar de que puede ser menos eficiente que \hyperref[sec:dijkstra]{Dijkstra}, sí funciona para arcos con peso negativo e incluso detecta cuando hay ciclos negativos alcanzables desde la fuente.
+
 \begin{codeblock}
 \begin{pseudotext}
 Inicializar los arreglos de distancias y de padres.
