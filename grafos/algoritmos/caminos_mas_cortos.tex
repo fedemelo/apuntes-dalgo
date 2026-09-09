@@ -1,24 +1,21 @@
 
 \section{Caminos más cortos}
-\label{sec:recorridos}
+\label{sec:caminos_mas_cortos}
 
-El problema de los \concept{caminos más cortos} (\texit{shortest paths}) en un grafo puede hacer referencia a:
+El problema de los \concept{caminos más cortos} (\textit{shortest paths}) en un grafo puede hacer referencia a:
 \begin{enumerate}
-	\item \concept{Camino más corto para un par de vértices}: Dado un par de vértices, hallar un camino% CTODO: hyperref a seccion de caminos y quitar este comentario y salto de linea en el codigo 
-	de longitud mínima entre ambos,
+	\item \concept{Camino más corto para un par de vértices}: Dado un par de vértices, hallar un \hyperref[sec:camino]{camino} de longitud mínima entre ambos,
 	\item \concept{Caminos más cortos con fuente única}: Dado un vértice \emph{fuente}, hallar un camino hasta cada uno de los demás vértices tal que la longitud de cada camino sea mínima.
 	\item \concept{Caminos más cortos con destino único}: Dado un vértice \emph{destino}, hallar un camino desde cada uno de los demás vértices tal que la longitud de cada camino sea mínima.
 	\item \concept{Caminos más cortos para todos los pares de vértices}: Hallar un camino de longitud mínima para cada par de vértices en el grafo.
 \end{enumerate}
-Recuérdese que la longitud de un camino es la cantidad de arcos en un grafo no ponderado y la suma de sus pesos en un grafo ponderado. Bajo esa definición, BFS %CTODO: hyperref a seccion de BFS
-resuelve el problema de caminos más cortos con fuente única en grafos no ponderados.
+Recuérdese que la longitud de un camino es la cantidad de arcos en un grafo no ponderado y la suma de sus pesos en un grafo ponderado. Bajo esa definición, \hyperref[sec:bfs]{BFS} resuelve el problema de caminos más cortos con fuente única en grafos no ponderados.
 
 Nótese que se puede usar un algoritmo que resuelva el problema de caminos más cortos con fuente única para resolver los otros tres problemas. Cada uno se modifica así:
 \begin{enumerate}
-	\item Se toma cualquiera de los vértices como la fuente.
-	% CTODO: should jump from number 1 to 3, omiting 2
-	\item Se invierte la dirección de todos los arcos.
-	\item Se ejecuta el algoritmo para todos los vértices.
+	\item[1.] Se toma cualquiera de los vértices como la fuente.
+	\item[3.] Se invierte la dirección de todos los arcos.
+	\item[4.] Se ejecuta el algoritmo para todos los vértices.
 \end{enumerate}
  
 Para todos estos problemas, se debe tener cuidado con los ciclos:
@@ -37,8 +34,7 @@ Por ende, BFS resuelve los cuatro problemas para grafos no ponderados. Esta secc
 
 \subsection{Subestructura óptima}
 
-No es difícil ver que el problema de hallar un camino más corto entre un par de vértices tiene subestructura óptima %CTODO: hyperref a donde se explica esto en DP
-.
+No es difícil ver que el problema de hallar un camino más corto entre un par de vértices tiene \hyperref[def:subestructura_optima]{subestructura óptima}.
 
 Si \(v_0\) y \(v_\ell\) están conectados, tiene que existir al menos un camino entre ellos y alguno será el más corto. Supóngase que el más corto es \(p_{0\ell} = (v_0, \ldots, v_\ell)\). 
 
@@ -46,32 +42,55 @@ El camino debe contener al menos los vértices \(v_i\) y \(v_j\) tal que \(0\leq
 
 Dicho de otra forma, el camino más corto entre \(v_0\) y \(v_\ell\) consiste en el camino más corto entre \(v_0\) y \(v_i\), seguido del camino más corto entre \(v_i\) y \(v_j\), seguido del camino más corto entre \(v_j\) y \(v_\ell\).
 
-Cada uno de esos tres subcaminos tiene que ser el más corto entre sus extremos, de lo contrario se podría reemplazar por un camino aún más corto y eso contradiría el supuesto de que \(p_{0\ell}\) es el camino más corto.
+Cada uno de esos tres subcaminos tiene que ser el más corto entre sus extremos; de lo contrario, se podría reemplazar por un camino aún más corto y eso contradiría el supuesto de que \(p_{0\ell}\) es el camino más corto.
 
 \subsection{Relajación}
 \label{sec:relajacion}
 
-Los algoritmos de caminos más cortos se basan en el concepto de \concept{relajación} (\textit{relaxation}). En esencia, se usa una cota superior de la longitud del camino más corto entre la fuente y cada vértice. Dicha cota inicia en \(infty\) para cada vértice. En cada paso, se contempla si el siguiente vértice disminuye la cota; si sí, se incluye en el camino.
+Los algoritmos de caminos más cortos se basan en el concepto de \concept{relajación} (\textit{relaxation}). En esencia, se mantiene una cota superior de la longitud del camino más corto entre la fuente y cada vértice. Dicha cota inicia en \(\infty\) para cada vértice. En cada paso, se contempla si incluir un vértice específico en el camino disminuye la cota; si sí, se incluye.
 
-Concretamente, se mantiene un arreglo \inline{d} (distancia) donde \(d[v]\) es la cota superior del camino más corto desde la fuente hasta \(v\) y un arreglo \(\inline{parent}\) donde \(\inline{parent}[v]\) es el predecesor de \(v\):
+Para su implementación, se emplean los mismos dos arreglos que en los algoritmos de \hyperref[sec:recorridos]{recorridos}: un arreglo de distancias, donde cada elemento contiene la cota superior del camino más corto desde la fuente hasta el vértice representado por ese índice, y un arreglo que almacena los predecesores:
+\begin{codeblock}[Inicialización de las estructuras de datos para caminos más cortos.][impl:inicializar]
+\begin{pseudocode}
+def inicializar(G, s: int) -> (arreglo de real, arreglo de int):
+    n = |$\abs{G(V)}$|
+    |\br{initd}|d = |\textrm{arreglo de }|real|\textrm{ de tamaño \(n\), todo en \(\infty\)}|
+    parent = |\textrm{arreglo de }|int|\textrm{ de tamaño \(n\), todo en \(-1\)}||\br{initp}|
+
+    |\bxl{ds}|d[s] = 0|\bxr{ds}|
+
+    return d, parent
+\end{pseudocode}
+\begin{annotations}
+  \codebrace{initd}{initp}{Se inicia con una distancia infinita desde la fuente hasta todos los demás vértices y con un predecesor nulo.}
+  \codenote{ds}{La distancia desde la fuente hasta sí misma es cero.}
+\end{annotations}
+\end{codeblock}
+Con eso, relajar un arco \((u, v)\) consiste en evaluar si incluir \(u\) en el camino desde el origen hasta \(v\) lo acorta:
 \begin{codeblock}[Relajación de un arco.][impl:relax]
 \begin{pseudocode}
-def relax(u: int, v: int, d: arreglo de real, parent: arreglo de int, w: arco -> real):
-    new_distance = d[u] + w(u, v)
-    if new_distance < d[v]:
+|\bxl{sig}|def relax(u: int, v: int, w: arco -> real) -> bool:|\bxr{sig}|
+
+    |\bxl{nd}|new_distance = d[u] + w(u, v)|\bxr{nd}|
+    |\br{updatei}|if new_distance < d[v]:
         d[v] = new_distance
         parent[v] = u
-\end{pseudocode}
-\end{codeblock}
-% CTODO: en new_distance, anotacion de una linea que dice: la nueva distancia es añadir un arco intermedio, u, al camino hasta de s hasta v.
-% CTODO: anotacion de varias lineas en el if y las dos abajo. Si añadir el arco intermedio reduce la longitud, se añade
+        return True|\br{updatef}|
 
-% CTODO: Seguro? TOdos? O solo BF y dijkstra?
-Los algoritmos de este capítulo difieren únicamente en el orden y la cantidad de veces en que relajan los arcos del grafo.
+    return False
+\end{pseudocode}
+\begin{annotations}
+  \codenote[xshift=0.5cm, width=6cm]{sig}{\inline{d} y \inline{parent} no son parámetros porque siempre están en el contexto de quien llama a \inline{relax}.}
+  \codenote[width=8cm]{nd}{La menor distancia conocida de la fuente a \(u\), más la distancia de \(u\) a \(v\).}
+  \codebrace[xshift=1.5cm, width=6cm]{updatei}{updatef}{Si añadir el arco intermedio reduce la longitud del camino a \(v\), se actualiza la cota superior y el predecesor.}
+\end{annotations}
+\end{codeblock}
+
+Tanto Bellman-Ford como Dijkstra son algoritmos de relajación: solo difieren en el orden y la cantidad de veces que relajan los arcos del grafo.
 
 \setinputbase{algoritmos}
 \inputlist{
   bellman_ford,
   dijkstra,
-  floyd_warshal
+  % floyd_warshal
 }
