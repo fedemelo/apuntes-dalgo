@@ -1,0 +1,54 @@
+\section{Co-árboles y uniones}
+\label{sec:coarboles_y_uniones}
+
+\subsection{Corte de arcos, corte y enlace}
+\label{sec:corte_de_arcos_corte_y_enlace}
+
+Sea \(S\subset V\) un subconjunto propio de vértices no nulo, tal que \(S \neq \varnothing\). Se denota el conjunto de todos los vértices que no están en \(S\) como \(\bar{S} = V\setminus S\). Nótese que \(\bar{S} \subset S\).
+
+Se define el \concept{corte de arcos} (\emph{edge-cut}) inducido por \(S\) como el conjunto de todos los arcos con un extremo en \(S\) y el otro en \(\bar{S}\). Se denota \([S, \bar{S}]\),\[
+[S, \bar{S}] = \{xy \in E \ | \ x \in S, y \in \bar{S}\}.
+\]\([S, \bar{S}]\) es vacío si no hay arcos que unan vértices en \(S\) con vértices en \(\bar{S}\). Siempre sucede que \(G-[S,\bar{S}]\) es un grafo disconexo, pues al eliminar todos los arcos con un extremo en \(S\) y otro en \(\bar{S}\), ahora \(S\) y \(\bar{S}\) son componentes conexas independientes y ya no existen caminos entre ningún elemento en \(S\) y alguno en \(\bar{S}\).
+
+Un corte de arcos es \concept{minimal} si no es superconjunto de ningún otro corte de arcos. Dado un árbol de recubrimiento \(T\), el grafo \(T-uv\) consiste de dos componentes conexas \(S_u\) y \(S_v\). \([S_u, S_v]\) es un corte de arcos minimal. Más adelante se verá porqué a un \emph{edge-cut} minimal se le llama \concept{co-ciclo}.
+
+Se define un \concept{corte} \(C \subseteq E\) como un subconjunto de arcos tal que \(G-C\) es disconexo. Nótese que todos los cortes de arcos son un corte, pero la mayoría de cortes no son un corte de arcos.
+
+\(C\) es un \concept{enlace} de \(G\) si \(C\) es un \textbf{corte minimal}, es decir, si no contiene ningún otro corte. Para todo enlace, si se añade cualquier otro arco a \(C\), deja de ser un corte.
+
+\subsection{Co-árbol}
+\label{sec:coarbol}
+
+Sea \(T\) un árbol de recubrimiento de \(G\), entonces al grafo complementario, denotado por \(\hat{T}\), \[
+\hat{T} = G-T
+\]se le denomina el \concept{co-árbol} correspondiente a \(T\).
+
+Si \(T\) es un árbol de recubrimiento mínimo, entonces cuenta con \(n-1\) arcos. En ese caso, \(\varepsilon(\hat{T}) = \varepsilon(G) - n+1\). Nótese que dado un grafo \(G\) conexo, esa es la cantidad de arcos que se deben eliminar del grafo para obtener un árbol de recubrimiento. A eso, se le llama el \conce[t]{rango de ciclos}.
+
+\(E(\hat{T})\) no contiene ningún corte de \(G\). Esto se debe a que \(E(\hat{T})\) no contiene ningún arco de \(E(T)\) y con solo esos arcos de \(E(T)\) es posible conectar el grafo, pues \(T\) es un árbol de recubrimiento. Entonces no se puede tomar un subconjunto de \(E(\hat{T})\) que sea un corte.
+
+Se mencionó antes que el grafo \(T-uv\) tiene un corte de arcos minimal, \([S_u, S_v]\), donde \(S_u\) es el componente conectado de \(u\) y \(S_v\) es el componente conectado de \(v\). Ese \emph{edge-cut} está contenido en \(\hat{T} +uv\).
+
+\subsection{Co-ciclo}
+\label{sec:cociclo}
+
+A partir de lo mencionado antes, para árboles se sabe que un árbol \(T\) no contiene ciclos.
+
+Si \(uv\) es un arco del grafo que no está en el árbol, \(uv \in E(G-T)\), entonces \(T+uv\) contiene un único ciclo fundamental \(C_{uv}\).
+
+Para co-árboles, se sabe que un co-árbol \(\hat{T}\) no contiene cortes de arcos.
+
+Si \(uv\) es un arco del grafo que no está en el co-árbol, \(uv \in E(G-\hat{T})\), entonces \(\hat{T}+uv\) contiene un único corte de arco minimal, \([S_u, S_v]\). Ese corte de arco minimal es el \textbf{corte de arco fundamental} de \(uv\) con respecto a \(\hat{T}\). A ese corte se le denomina \textbf{bond} o \textbf{co-ciclo} de \(uv\) con respecto a \(\hat{T}\).
+
+Nótese entonces que hay una dualidad entre árboles y co-árboles y ciclos y co-ciclos.
+
+Hay un álgebra lineal asociada con todo grafo, en la cual los ciclos y los co-ciclos generan espacios ortogonales vectoriales, que son el \concept{espacio de ciclos} o el \concept{espacio de bonds}, respectivamente.
+
+\section{Árboles de recubrimiento mínimos}
+\label{sec:arboles_de_recubrimiento_minimos}
+
+Sea \(G = (V, E, w)\) un \hyperref[sec:grafos_ponderados]{grafo ponderado}, un subgrafo \(T\) es un \concept{árbol de recubrimiento mínimo} si es un árbol de recubrimiento de \((V, E)\) y además su peso, dado por \[
+\sum_{xy \in E(T)} w(xy)
+\]es mínimo.
+
+Naturalmente, \(|V(T)| = |V(G)|=n\) y \(|E(T)| = n-1\). Si en un grafo todos los pesos son distintos, el árbol de recubrimiento mínimo será único.

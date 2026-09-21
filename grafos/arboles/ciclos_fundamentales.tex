@@ -1,0 +1,16 @@
+\section{Ciclos fundamentales}
+\label{sec:ciclos_fundamentales}
+
+Sea \(T\) un árbol de recubrimiento de \(G\). Si se agrega al árbol de recubrimiento \(T\) cualquier arco \(uv\) que todavía no está en él, tal que \(uv \in E(G-T)\), se forma un ciclo, pues \(T\) es por definición maximalmente acíclico. A ese ciclo se le denomina el \concept{ciclo fundamental} de \(uv\) con respecto a \(T\) y se denota por \(C_{uv}\).
+
+Todo grafo \(G\) tiene \(\varepsilon-|G|+1\) ciclos fundamentales con respecto a cualquier árbol de recubrimiento \(T\).
+
+Los ciclos fundamentales pueden usarse para construir cualquier otro ciclo en un grafo. Sea \(T\) un árbol recubrimiento de \(G\) y \(C\) un ciclo de \(G\), entonces es posible construir \(C\) mediante los ciclos fundamentales con respecto a \(T\) de cada uno de los arcos de \(C\).
+
+Para ello, se denota la operación de \textbf{disyunción excluyente} (también llamada \textbf{diferencia simétrica} o XOR) mediante \(\oplus\), de forma que \(A \oplus B = A \cup B \setminus (A \cap B)\). Es decir, dados dos grafos \(G\) y \(G'\), la operación \(G \oplus G'\) conserva los arcos que están en \(G\) o están en \(G'\), pero que no están en ambos. Con eso, se puede construir cualquier ciclo de un grafo mediante sus ciclos fundamentales.
+
+\begin{teorema}{Teorema}{teorema}
+  Sea \(T\) un árbol de recubrimiento de \(G\). Sea \(C\) cualquier ciclo con \(k\) arcos de \(G-T\): \(u_1v_1, u_2v_2, \ldots, u_kv_k\)  donde \(k\geq 1\). Entonces se puede construir \(C\) como \[
+  C = C_{u_1v_1} \oplus C_{u_2v_2} \oplus \cdots \oplus C_{u_kv_k}.
+  \]
+\end{teorema}

@@ -1,0 +1,46 @@
+\section{Algoritmos para árboles de recubrimiento mínimo}
+\label{sec:algoritmos_arboles_recubrimiento_minimo}
+
+\subsection{Algoritmo de Prim}
+\label{sec:algoritmo_de_prim}
+
+El algoritmo de Prim es un algoritmo avaro (i.e., que en cada paso toma la mejor alternativa que tiene disponible) que construye un árbol de recubrimiento mínimo para un grafo.
+
+\textbf{Idea general}: Se inicia en un vértice \(v\) arbitrario y a sobre él se construye el árbol arco por arco. Se añade al árbol el arco incidente a algún vértice del árbol que tiene menor peso.
+
+\textbf{Pseudocódigo:}
+
+Seleccionar vértice arbitrario de inicio \(\{v\}\). Crear los conjuntos \(E(T) = \varnothing\) y \(V(T) = \{v\}\) vacíos.
+
+Mientras \(|E(T)| < n-1\):
+
+De todas las posibles aristas que unen algún vértice de \(V(T)\) con alguno que no está en el árbol, elija la de menor costo. Para ello, revise arista por arista en el orden en el que se encontraron. Sea esta \(xy\).
+
+Agregue la arista a \(E(T)\) y el nuevo vértice a \(V(T)\).
+
+Complejidad: \(O(\varepsilon + n^2)\).
+
+Preferible a Kruskal en grafos completos o con muchas aristas.
+
+Si se usa un \emph{heap}, se puede mejorar la complejidad de Prim a \(O(n\log n + \varepsilon \log n)\).
+
+\subsection{Algoritmo de Kruskal}
+\label{sec:algoritmo_de_kruskal}
+
+\textbf{Idea general}: En cada iteración, revisa todas las aristas del árbol y agrega la de menor peso mientras que no genere un ciclo.
+
+\textbf{Pseudocódigo:}
+
+Se inicia por un bosque cuyos árboles son cada vértice del grafo. Se denota por \(T_v\) el árbol que contiene a \(v\). Se crea el conjunto \(E(T)\) vacío. Ordene los arcos del grafo de menor a mayor peso.
+
+Mientras \(|E(T)| < n-1\):
+
+Tome el siguiente \(xy\) de menor peso.
+
+Si \(T_x \neq T_y\): (es decir, si el arco une dos vértices en árboles distintos)
+
+Añada \(xy\) a \(E(T)\) y una los árboles \(T_x\) y \(T_y\).
+
+Preferible a Prim en grafos dispersos (con pocas aristas).
+
+Usando un \emph{heap} para obtener la menor arista (en lugar de ordenarlas), se puede programar Kruskal en \(O(\varepsilon \log n + \varepsilon \alpha (n))\) donde \(O(\varepsilon \alpha(n))\)son los pasos necesarios para construir los árboles. \#TODO: Mirar esa complejidad.

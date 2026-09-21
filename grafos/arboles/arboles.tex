@@ -1,0 +1,63 @@
+\part{Árboles}
+\label{sec:arboles}
+
+Un \concept{árbol} es un grafo simple, acíclico y conexo.
+
+También se puede definir un árbol mediante el siguiente teorema:
+
+\begin{definicion}{Árbol}{arbol}
+  Sea \(T\) un grafo simple, todas las siguientes afirmaciones son equivalentes:
+  \begin{enumerate}
+      \item \(T\) es un árbol.
+    \item Existe exactamente un camino entre cada par de vértices de \(T\).
+    \item \(T\) es \concept{minimalmente conexo}: \(T\) es conexo pero \(T-uv\) es disconexo para todo \(uv\).
+    \item \(T\) es \concept{maximalmente acíclico}: \(T\) es acíclico pero \(T+uv\) no es acíclico para todo \(uv\).
+  \end{enumerate}
+\end{definicion}
+
+Algo de notación para ese teorema: Sea \(G\) un grafo, \(v \in V\) un vértice y \(\{a,b\} \in E\) un arco. \(G-v\) denota el grafo inducido por todos los vértices salvo \(v\), es decir \(G\upharpoonright _{V(G\setminus\{v\})}\) \(G-ab\) denota el grafo que resulta de remover el arco \(\{a,b\}\) de \(G\), es decir si \(G' = G-ab\), entonces \(V(G') = V(G)\) y \(E(G') = E(G) \setminus \{x,y\}\). \(G+ab\) denota el grafo que resulta de agregar el arco \(\{a,b\}\) a \(G\).  Sea \(G' = G+ab\), entonces \(V(G') = V(G)\) y \(E(G') = E(G) \cup \{x,y\}\).
+
+Sobre árboles vale la pena definir los siguientes conceptos:
+\begin{itemize}
+  \item Un vértice es una \concept{hoja} del árbol si tiene grado \(1\).
+  \item Un \concept{bosque} es un grafo simple tal que sus componentes conexos son árboles.
+  \item Sea \(G\) un grafo y \(T\) un subgrafo de \(G\). \(T\) es un \concept{árbol de recubrimiento} de \(G\) si \(T\) es un árbol y \(V(T) = V(G)\).
+\end{itemize}
+
+\begin{teorema}{}{}
+  Para todo grafo conexo \(G\) existe un árbol de recubrimiento.
+\end{teorema}
+
+Prueba:
+
+Sea \(G\) un grafo conexo y sea \(c\) el número de ciclos en \(G\).
+
+Caso base: Si \(c=0\), \(G\) es un árbol de recubrimiento de sí mismo.
+
+Hipótesis de inducción: Existe un árbol de recubrimiento para todo grafo conexo \(G'\) tal que \(c\leq m\).
+
+Caso inductivo: Sea \(G\) un grafo tal que \(c = m\), sea \(C\) uno de los \(m\) ciclos de \(G\) y sea \(uv\) un arco en ese ciclo, \(\{u,v\} \in E(C)\). Contémplese la remoción de uno de los arcos del ciclo, es decir el grafo \(G-uv\). \(G-uv\) sigue siendo un grafo conexo, pues se removió un arco de un ciclo, y ahora hay un ciclo menos, por lo que \(c \leq m\). Por hipótesis de inducción, existe un árbol de recubrimiento para \(G-uv\), y como \(V(G-uv) = V(G)\), entonces existe un árbol de recubrimiento para \(G\).
+
+\subsection{Número de arcos de un árbol}
+\label{sec:numero_de_arcos_de_un_arbol}
+
+Siendo que el árbol es minimalmente conexo, entonces \(\varepsilon = |G|-1\).
+
+Eso se puede pensar fácilmente si se piensa en un grafo que es una línea recta. Sin embargo, a continuación se realiza una prueba sin presumir que los árboles son mínimamente conexos:
+
+Caso base: Si \(\epsilon(T) = 0\), necesariamente el árbol es \(T=\{\{v\}, \varnothing\}\). En ese caso, \(n=1\) y \(\epsilon(T) = 0 = 1-1\).
+
+Hipótesis de inducción: Para todo \(k\), si \(T'\) es un árbol de orden \(k\) con \(\varepsilon(T) \leq m\), entonces \(\epsilon(T) = n-1\).
+
+Caso inductivo: Sea \(T\) un árbol de orden \(n\geq 1\) (pues ya se contempló, indirectamente, \(n=1\) en el caso base) con \(\varepsilon(T) = m+1\).
+
+Se sabe que \(\delta = 1\), pues no puede ser mayor o igual a 2, se formaría un ciclo, ni tampoco puede haber un vértice de grado 0, estaría desconectado.
+
+Sea \(v\) el vértice con mínimo grado, de forma que \(d(v)=1\), y sea \(T' = T-v\). \(T'\) sigue siendo un árbol: es aún simple, acíclico y conexo, eso último teniendo en cuenta que se removió un vértice pero tenía grado 1, por lo que estaba conectado únicamente a algún otro que ya de por sí debía estar conectado al resto del árbol. Con eso en mente, se sabe por hipótesis de inducción que \(\varepsilon(T') = (n-1)-1\), por lo cual \(\varepsilon(T) = n-1\).
+
+\setinputbase{arboles}
+\inputlist{
+  ciclos_fundamentales,
+  coarboles_y_uniones,
+  algoritmos_arboles_recubrimiento_minimo
+}
