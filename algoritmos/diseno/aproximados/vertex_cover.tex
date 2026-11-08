@@ -1,30 +1,102 @@
 \subsection{Problema de vertex-cover}
 
-Un cubrimiento por vértices (\textit{vertex cover}) de un grafo \((V,E)\) es un subconjunto de vértices \(S\subseteq V\) que cubre todas las aristas, es decir, que toda arista \((u,v) \in E\) tiene al menos un extremo en \(S\): \(u\in S\) o \(v\in S\).
+Un \concept{cubrimiento por vértices} (\textit{vertex cover}) de un grafo \((V,E)\) es un subconjunto de vértices \(S\subseteq V\) que cubre todas las aristas, es decir, que toda arista \((u,v) \in E\) tiene al menos un extremo en \(S\): \(u\in S\) o \(v\in S\).
 
-El \concept{problema de vertex-cover} consiste en hallar un cubrimiento por vértices de tamaño mínimo.
+El problema \concept{vertex-cover}, que es NP-completo, consiste en hallar un cubrimiento por vértices de tamaño mínimo.
 
-\subsubsection{Algoritmo aproximado para vertex-cover}
+\tikzset{
+  vertex/.style={circle, draw, minimum size=4mm, inner sep=0pt},
+  incover/.style={vertex, fill=black!40},
+}
+
+\begin{center}
+  \begin{minipage}[t]{0.45\linewidth}
+    \centering
+    \begin{tikzpicture}
+      \node[incover] (c)  at ( 0,    0)    {};
+      \node[vertex]  (nw) at (-1.2,  1.2) {};
+      \node[vertex]  (ne) at ( 1.2,  1.2) {};
+      \node[vertex]  (sw) at (-1.2, -1.2) {};
+      \node[vertex]  (se) at ( 1.2, -1.2) {};
+      \draw (nw) -- (c) -- (se) (ne) -- (c) -- (sw);
+    \end{tikzpicture}
+    \captionof{figure}{Un cubrimiento por vértices mínimo: el vértice central cubre las cuatro aristas.}
+    \label{fig:vertex_cover_x}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.45\linewidth}
+    \centering
+    \begin{tikzpicture}
+      \node[incover] (c)  at ( 0,    0)    {};
+      \node[vertex]  (nw) at (-1.2,  1.2) {};
+      \node[vertex]  (ne) at ( 1.2,  1.2) {};
+      \node[incover] (sw) at (-1.2, -1.2) {};
+      \node[vertex]  (se) at ( 1.2, -1.2) {};
+      \draw (nw) -- (c) -- (se) (ne) -- (c) -- (sw);
+      \draw (sw) -- (se);
+    \end{tikzpicture}
+    \captionof{figure}{Si se añade una arista que el vértice central no cubre, hay que añadir otro vértice al cubrimiento.}
+    \label{fig:vertex_cover_x_arista}
+  \end{minipage}
+\end{center}
+
+\subsubsection{Algoritmo $\log(\Delta)$-aproximado: Tomar el vértice de mayor grado}
+
+Al enfrentar \concept{vertex-cover}, quizás la heurística más intuitiva es tomar cada vez el vértice de mayor grado. Tiene sentido porque es el que más arcos incidentes tiene, de forma que va cubriendo la mayor cantidad de arcos del grafo cada vez. 
+
+Si se denota el máximo grado por \(\Delta\), esa heurística produce un algoritmo que es $\log(\Delta)$-aproximado. A continuación, se demuestra solo por qué es por lo menos $\log(\Delta)$-aproximado.
+
+Se construye un ejemplo patológico, que es el siguiente: un grafo bipartito, donde un lado de la bipartición tiene \(\Delta!\) vértices, todos de grado \(\Delta\), y el otro lado de la bipartición se compone de \(\Delta\) grupos, cada uno con \(\frac{\Delta!}{\Delta-i}\) vértices de grado \(\Delta-i\), para \(i = 0, \ldots, \Delta-1\).
+
+\begin{center}
+  \begin{tikzpicture}
+    \foreach \i in {1,...,6}
+      \node[vertex] (l\i) at (0, 6.9 - 1.3*\i) {};
+    \foreach \i in {1,2}
+      \node[vertex] (a\i) at (5, 6.6 - 0.6*\i) {};
+    \foreach \i in {1,2,3}
+      \node[vertex] (b\i) at (5, 4.8 - 0.6*\i) {};
+    \foreach \i in {1,...,6}
+      \node[vertex] (c\i) at (5, 2.4 - 0.6*\i) {};
+
+    \foreach \l/\a/\b in {1/1/1, 2/1/1, 3/1/2, 4/2/2, 5/2/3, 6/2/3}
+      \draw (l\l) -- (a\a) (l\l) -- (b\b) (l\l) -- (c\l);
+
+    \node[right=3mm] at ($(a1)!0.5!(a2)$) {\(\dfrac{3!}{3}\) vértices de grado \(3\)};
+    \node[right=3mm] at (b2) {\(\dfrac{3!}{2}\) vértices de grado \(2\)};
+    \node[right=3mm] at ($(c3)!0.5!(c4)$) {\(\dfrac{3!}{1}\) vértices de grado \(1\)};
+    \node[left=3mm] at ($(l3)!0.5!(l4)$) {\(3!\) vértices de grado \(3\)};
+  \end{tikzpicture}
+  \captionof{figure}{Ejemplo patológico para la heurística del vértice de mayor grado para \(\Delta = 3\). A la izquierda, \(3! = 6\) vértices de grado \(3\). A la derecha, tres grupos de \(\frac{3!}{3} = 2\), \(\frac{3!}{2} = 3\) y \(\frac{3!}{1} = 6\) vértices, de grados \(3\), \(2\) y \(1\).}
+  \label{fig:vertex_cover_mayor_grado}
+\end{center}
+
+En este caso, la solución óptima evidentemente consiste en tomar los 6 vértices al lado izquierdo de la bipartición. Sin embargo, siguiendo la heurística de máximo grado, es posible acabar tomando los 11 vértices del lado derecho: primero los 2 de grado 3; tras eso, ahora el máximo grado es 2, y se podrían tomar los 3 de grado 2; por último, ahora el máximo grado es 1, y se podrían tomar los 6 de grado 1. Nótese que eso pasa porque la heurística no define cómo desempatar entre varios vértices de máximo grado.
+
+En ese análisis, la solución óptima es \(C_\text{óptima} = \Delta!\) y la solución aproximada puede ser tan mala como \[C = \Delta! \left(\frac{1}{\Delta} + \frac{1}{\Delta-1} + \cdots + 1\right)\approx \Delta!\log\Delta.\] Como el algoritmo siempre se puede topar con un grafo de esas características, la razón de aproximación es de \(\log\Delta\) o peor. (Realmente, no hay un grafo que sea un peor caso que este, por lo que esa es la exacta razón de aproximación, pero se omite esa demostración). Como \(\Delta \leq n-1\), en función del tamaño de la entrada la razón es \(O(\log n)\).
+
+\subsubsection{Algoritmo 2-aproximado: Tomar cualquier arista}
 \label{sec:vertex_cover_aproximado}
 
-A pesar de que nadie ha hallado un algoritmo polinomial correcto, una idea bastante intuitiva resulta en un algoritmo de aproximación 2.
+Sorprendentemente, una idea muy simple resulta en un algoritmo mejor que el anterior, uno de 2-aproximación: elegir cada vez una arista cualquiera y agregar sus extremos al cubrimiento por vértices.
 
-La idea es: mientras queden aristas sin cubrir, se elige arbitrariamente una de ellas, se agregan ambos extremos a la solución y se descartan todas las demás aristas incidentes a esos extremos.
-
+\begin{codeblock}[Algoritmo 2-aproximado para vertex cover.][impl:aprox_vertex_cover]
 \begin{pseudocode}
 def aprox_vertex_cover(G: grafo) -> set[vértices]:
     |\(S\)| = |\(\varnothing\)|
-    |\(E\)| = |\textrm{copia de las aristas de }\(G\)| 
-    while |\(E \neq \varnothing\)|:
-        |\(e\)| = |\textrm{eje arbitrario }\((u, v) \in E\)| 
-        |\(S\)| = |\(S \cup \{u, v\}\)|
-        |\textrm{eliminar cada arista incidente a }\(u\)\textrm{ o }\(v\)\textrm{ de }\(E\)|
+    |\(E'\)| = |\textrm{copia de las aristas de }\(G\)| 
+    while |\(E' \neq \varnothing\)|:
+        |\bxl{arb}\(e\)| = |\textrm{arista arbitraria }\((u, v) \in E'\)\bxr{arb}|
+        |\(S\)| = |\(S \cup \{u\} \cup \{v\}\)|
+        |\bxl{elim}\textrm{eliminar cada arista incidente a }\(u\)\textrm{ o }\(v\)\textrm{ de }\(E'\)\bxr{elim}|
     return |\(S\)|
 \end{pseudocode}
-\label{impl:vertex_cover_aproximado}
+\begin{annotations}
+  \codenote[xshift=0.5cm, width=7cm]{arb}{Nótese que no se especifica cómo se elige la arista. No hace falta para luego demostrar la razón de aproximación.}
+  \codenote[xshift=0.5cm, width=6cm]{elim}{Se eliminan porque ya están cubiertas por \(u\) o \(v\).}
+\end{annotations}
+\end{codeblock}
 
-\subsubsection{Complejidad temporal}
+Es evidente que se obtiene un cubrimiento por vértices porque se contemplan todas las aristas, o bien seleccionándolas, o eliminándolas por ya estar cubiertas. La demostración de la razón de aproximación también es sencilla, partiendo de una idea: todas las aristas que elige el algoritmo son disjuntas, pues una vez se elige una, todas las demás incidentes a sus extremos se descartan. En términos de grafos, las aristas forman un \concept{acoplamiento} (\textit{matching}): un conjunto de aristas sin extremos en común.
 
-
-
-\subsubsection{Razón de aproximación}
+Con eso en mente, sea \(a\) el número de aristas que elige el algoritmo, entonces \(2a\) es el tamaño del cubrimiento por vértices aproximado: dos vértices por cada arista. El cubrimiento por vértices mínimo debe tener al menos un vértice por cada arista que el algoritmo eligió, y como las aristas son disjuntas, cada uno debe ser distinto: al menos \(a\) vértices. Ergo, la solución aproximada \(C = 2a\) siempre está a un factor de dos, o menor, de la óptima \(C_\text{óptima} \geq a\), y el algoritmo es 2-aproximado.
