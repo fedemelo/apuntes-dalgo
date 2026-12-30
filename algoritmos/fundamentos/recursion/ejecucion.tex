@@ -112,7 +112,7 @@ Como cada llamado recursivo necesita apilar un nuevo marco de pila en la pila de
   \item Crear cada marco de pila toma algún tiempo, al igual que luego eliminarlo y retornar, por lo que también existe un \concept{sobrecosto temporal}, aunque es menos prominente porque es constante por cada llamado recursivo.
 \end{itemize}
 
-Si se realizan tantos llamados recursivos que no queda suficiente espacio en la pila de llamados para un nuevo marco de pila, se produce un error por \concept{desbordamiento de pila} (\textit{stack overflow}) que interrumpe la ejecución.
+Si se realizan tantos llamados recursivos que la altura del árbol es excesiva y no queda suficiente espacio en la pila de llamados para crear un nuevo marco de pila, se produce un error por \concept{desbordamiento de pila} (\textit{stack overflow}) que interrumpe la ejecución. Cuántos llamados recursivos son demasiados depende del lenguaje de programación o de la máquina.
 
 \subsubsection{Optimización de recursión de cola}
 \label{sec:optimizacion_recursion_cola}
