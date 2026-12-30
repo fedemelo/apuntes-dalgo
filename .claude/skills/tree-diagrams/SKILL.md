@@ -44,27 +44,63 @@ Match the style already established in
   "Wide trees" below before reaching for that, though.
 - Node labels go in `{...}`, monospace by default via `font=\ttfamily\small` — matches how
   pseudocode identifiers read elsewhere in the book.
+- **Every tree/graph is always wrapped in `\begin{center}...\end{center}`**, no exceptions —
+  including the conditional-`resizebox` version below and any plain `tikzpicture` (DAGs,
+  dependency graphs, etc.), not just `forest` trees. The one alternative is a `figure`
+  environment with `\centering` right after `\begin{figure}`, if the diagram needs a caption/
+  float — never leave a tree or graph flush-left with neither. When editing an existing
+  figure, keep whichever of the two mechanisms it already uses instead of mixing them.
 
 ## Wide trees (page overflow)
 
 A tree's width grows with its leaf count, not its depth. A naive-recursion execution tree
 already overflows the 1in-margin textwidth (~16.5cm) at n=6 (13 leaves). Don't fight this by
 shrinking font/sep indefinitely — wrap the whole `forest` in `\resizebox`, which `graphicx`
-(loaded via `packages/fmbmath.sty`) already provides:
+(loaded via `packages/fmbmath.sty`) already provides.
+
+**Never use plain `\resizebox{\textwidth}{!}{...}` unconditionally.** `resizebox` stretches to
+*exactly* the target width regardless of the content's natural size — if the tree is narrower
+than `\textwidth` (e.g. short single-digit/single-letter labels, or a small subtree), it gets
+scaled *up*, inflating the font past body-text size. Labels must render at the same size as the
+surrounding prose, and the tree's size should be whatever that dictates — only shrink, never
+grow, and only when the tree would otherwise overflow the page. Measure the tree first and
+resize conditionally:
 
 ```latex
 \begin{center}
-\resizebox{\textwidth}{!}{%
+\setbox0=\hbox{%
 \begin{forest}
   ...
 \end{forest}%
 }
+\ifdim\wd0>\textwidth
+  \resizebox{\textwidth}{!}{\copy0}
+\else
+  \makebox[\linewidth]{\copy0}
+\fi
 \end{center}
 ```
 
+**Use `\makebox[\linewidth]{\copy0}` for the narrow branch, never bare `\copy0`.** A bare
+`\copy0` right after `\begin{center}` does *not* get centered — dropping straight into
+horizontal mode from a `\setbox` assignment starts an unindented paragraph that `center`'s own
+line-centering doesn't pick up, so the tree renders flush left instead (confirmed by rendering
+the page; this is a real, easy-to-miss failure, not a theoretical one). `\makebox[\linewidth]`
+sidesteps the whole issue by centering explicitly instead of relying on `center`'s paragraph
+mechanics. The `resizebox` branch doesn't need this — it already spans the full line width.
+
 The trailing `%` after `\end{forest}` and inside the closing `}` matters — without it you get
-stray horizontal space. Only reach for `resizebox` when the tree is actually wide; small trees
-(like the trimmed/memoized ones) look better at native size and shouldn't be force-scaled.
+stray horizontal space. This pattern is the default whenever a tree's width isn't obviously
+fixed (e.g. its leaf count depends on `n`, or you changed label text and haven't rechecked the
+rendered width) — measuring costs nothing and guarantees it never scales up by accident. Skip
+it only when you know from the label count that the tree is reliably narrow (e.g. the
+trimmed/memoized tree in `fibonacci.tex`, which stays small regardless of labels) — write it at
+native size directly with no box/`resizebox` at all.
+
+This same rule — label text at body-text size, diagram size following from that, shrink-only
+scaling reserved for genuine overflow — applies to any diagram, not just `forest` trees (e.g.
+TikZ graphs/DAGs elsewhere in the notes). Don't reach for uniform stretch-to-fit scaling as a
+default; only scale down, and only when there's an actual overflow to fix.
 
 ## Highlighting/boxing a subtree
 
@@ -127,15 +163,20 @@ pdftoppm -png -r 150 -f <page> -l <page> algoritmos/algoritmos.pdf /tmp/treepage
 
 Then read the resulting PNG directly with the Read tool. Check specifically for: labels
 readable at the rendered size, boxes tightly hugging the intended subtree (not clipping a
-node or including a sibling), and no horizontal overflow past the page margin.
+node or including a sibling), no horizontal overflow past the page margin, and the tree
+actually centered on the page (not flush left) — `\begin{center}` around a `\setbox`/`\copy`
+pattern is not enough on its own; verify visually, don't assume it worked.
 
 ## Workflow
 
 1. Work out the tree's actual shape by hand (which calls happen, in what order, which repeat)
    — don't eyeball it from the pseudocode alone, trace it.
-2. Write the `forest` tree using the base template, matching label style (e.g. `F(n)` vs
-   `fibonacci(n)`) to what the surrounding prose already uses.
-3. Add `resizebox` only if the tree is wide enough to need it.
+2. Write the `forest` tree using the base template. Label nodes with just the input size/value
+   (e.g. `6`, not `F(6)` or `fibonacci(6)`) — the function is evident from context (the
+   surrounding prose, the section title), so naming it on every node is redundant. This matches
+   the convention already used for `merge_sort.tex`'s tree.
+3. Measure the tree and only wrap it in `resizebox` if it actually overflows the page — see
+   "Wide trees" above for the conditional-scaling pattern. Never scale a tree up.
 4. Add subtree boxes only if asked to highlight something, using the root+leftmost+rightmost
    naming technique above.
 5. Compile with `make algoritmos`/`make grafos` and visually verify via `pdftoppm` before
