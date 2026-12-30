@@ -1,0 +1,54 @@
+\subsection{Resolver problemas con recursión}
+\label{sec:resolver_recursion}
+
+Seguir mentalmente los llamados de una función recursiva es difícil, por lo que para diseñar una función recursiva es más sensato seguir un razonamiento como el siguiente:
+\begin{enumerate}
+  \item Plantear y resolver directamente \(F(1)\), el caso base.
+  \item Suponer que \(F(n-1)\) funciona bien.
+  \item Construir \(F(n)\) a partir de \(F(n-1)\).
+\end{enumerate}
+Esa forma de pensar elimina la necesidad de entender por qué o cómo \(F(n-1)\) funcionaría, lo cual facilita bastante el diseño.
+
+Por ejemplo, para calcular el \hyperref[impl:factorial_recursivo]{factorial}, el caso base es \(F(1) = 1\). Luego, suponiendo que \(F(n-1)\) en efecto es \((n-1)!\), solo falta multiplicar por \(n\) para obtener \(n!\), y se sigue inmediatamente que \(F(n) = n \cdot F(n-1)\).
+
+El argumento matemático detrás de ese método es la inducción simple. Para demostrar que una propiedad \(P(n)\) se cumple para todo natural \(n \geq 1\), se demuestra primero que se cumple \(P(1)\), el caso base, y luego que si se cumple \(P(n-1)\), la hipótesis de inducción, entonces se cumple \(P(n)\).
+
+\subsubsection{Torres de Hanoi}
+
+Supónganse tres postes, \(A\), \(B\) y \(C\). Los postes \(B\) y \(C\) están vacíos, pero en el poste \(A\) hay \(n \ge 1\) discos de distintos tamaños, apilados en orden de tamaño con el más grande abajo. Se quiere determinar el número de movimientos necesarios para mover todos los discos al poste \(C\), respetando dos restricciones: en cada movimiento solo se puede tomar el disco de encima de la pila para moverlo de un poste a otro y nunca puede quedar un disco sobre otro más pequeño.
+
+El problema es en principio poco trivial, como es fácil comprobar haciendo la simulación con solo tres discos. Sorprendentemente, usando el método anterior la solución es ridículamente evidente:
+\begin{enumerate}
+  \item \(F(1)\) es el caso de mover un solo disco. Evidentemente basta con un movimiento.
+  \item Suponer que \(F(n-1)\) funciona equivale a suponer que ya se sabe cuántos movimientos toma mover \(n-1\) discos de un poste a otro. Eso resuelve el grueso del problema.
+  \item Para llegar a \(F(n)\) solo falta mover un disco, el más grande, porque la suposición anterior permite mover sin problema los \(n-1\) que tiene encima.
+\end{enumerate}
+Con eso en mente, es sencillo ver que basta con mover \(n-1\) discos de \(A\) a \(B\), luego mover el disco grande de \(A\) a \(C\), y terminar moviendo \(n-1\) discos de \(B\) a \(C\). Nótese que en la práctica lo difícil es mover los \(n-1\) discos, pero el método permite obviar cómo se hace y presumir que se conoce la solución. Con eso, se obtiene la siguiente recurrencia para la cantidad de pasos:
+\[F(n) = \begin{cases}
+  1 & \text{si } n = 1 \\
+  1 + 2 F(n-1) & \text{si } n > 1
+\end{cases}\]
+
+\subsubsection{Inducción fuerte}
+
+El razonamiento anterior no basta para todos los problemas, ni siquiera para uno tan simple como Fibonacci, que además de \(F(n-1)\) necesita \(F(n-2)\). Afortunadamente, igual que se puede formular una recursión usando inducción simple, se puede formular usando inducción fuerte. 
+
+La idea de la inducción fuerte es que lo importante no es que el subproblema sea exactamente \(n-1\), sino que sea más pequeño que el problema original, o sea, que esté más cerca del caso base. Para demostrar \(P(n)\), se demuestran los casos base y luego se toma como supuesto que se cumple \(P(m)\) para todo \(m < n\), y se utilizan los que se necesiten para probar que eso implica que se cumple \(P(n)\).
+
+Con eso, el método se generaliza a:
+\begin{enumerate}
+  \item Definir qué retorna \(F(X)\).
+  \item Plantear y resolver directamente los casos base.
+  \item Suponer que \(F\) es correcta para toda entrada más pequeña que \(X\).
+  \item Construir \(F(X)\) a partir de las soluciones a los subproblemas:
+  \begin{itemize}
+    \item Se seleccionan cuáles de las entradas más pequeñas \(x_1, x_2, \ldots, x_k\) son útiles para resolver \(X\).
+    \item Se combinan \(F(x_1), F(x_2), \ldots, F(x_k)\), que se dan por resueltas, para obtener \(F(X)\).
+  \end{itemize}
+\end{enumerate}
+
+El resultado es una recurrencia con la siguiente forma general, donde el operador \(C\) representa alguna manera de combinar las soluciones de los subproblemas:
+\[F(X) = \begin{cases}
+  \text{solución directa} & \text{si \(X\) es caso base} \\
+  C\big(X, F(x_1), F(x_2), \ldots, F(x_k)\big) & \text{si \(X\) no es caso base}
+\end{cases}\]
